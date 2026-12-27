@@ -11,15 +11,13 @@ header{background:#4f46e5;color:white;padding:24px;text-align:center}
 .container{max-width:900px;margin:auto;padding:16px}
 .card{background:white;padding:18px;border-radius:14px;margin:16px 0;box-shadow:0 4px 16px #0001}
 input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
-button{background:#4f46e5;color:white;border:0;font-weight:bold;cursor:pointer}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{background:#4f46e5;color:white;border:0;font-weight:bold}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
 .stat{background:#e0e7ff;padding:14px;border-radius:12px}
 .stat b{font-size:24px;display:block}
 .student{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:10px 0}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .edit{background:#f59e0b}.delete{background:#ef4444}
-@media(max-width:600px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -27,19 +25,17 @@ button{background:#4f46e5;color:white;border:0;font-weight:bold;cursor:pointer}
 <div class="container">
 <div class="card stats">
 <div class="stat"><b id="total">0</b>Total Students</div>
-<div class="stat"><b id="male">0</b>Male</div>
-<div class="stat"><b id="female">0</b>Female</div>
+<div class="stat"><b id="maleCount">0</b>Male</div>
+<div class="stat"><b id="femaleCount">0</b>Female</div>
 </div>
 <div class="card">
 <h2 id="formTitle">Add Student</h2>
-<div class="grid">
-<input id="name" placeholder="Full Name">
-<input id="email" type="email" placeholder="Email">
-<input id="phone" placeholder="Phone Number">
-<input id="course" placeholder="Course e.g. B.Tech CSE">
-<input id="age" type="number" placeholder="Age">
-<select id="gender"><option value="">Select Gender</option><option>Male</option><option>Female</option><option>Other</option></select>
-</div>
+<input id="sname" placeholder="Full Name">
+<input id="semail" type="email" placeholder="Email">
+<input id="sphone" placeholder="Phone Number">
+<input id="scourse" placeholder="Course e.g. B.Tech CSE">
+<input id="sage" type="number" placeholder="Age">
+<select id="sgender"><option value="">Select Gender</option><option>Male</option><option>Female</option><option>Other</option></select>
 <button onclick="saveStudent()">Save Student</button>
 </div>
 <div class="card">
@@ -49,7 +45,8 @@ button{background:#4f46e5;color:white;border:0;font-weight:bold;cursor:pointer}
 </div>
 </div>
 <script>
-let students=JSON.parse(localStorage.getItem('students')||'[]');
+const $=id=>document.getElementById(id);
+let students=JSON.parse(localStorage.getItem('students2')||'[]');
 let editId=null;
 if(!students.length){
 students=[
@@ -57,30 +54,31 @@ students=[
 {id:2,name:'Priya Sharma',email:'priya@gmail.com',phone:'9123456780',course:'B.Sc IT',age:19,gender:'Female'}
 ];saveData();
 }
-function saveData(){localStorage.setItem('students',JSON.stringify(students))}
+function saveData(){localStorage.setItem('students2',JSON.stringify(students))}
 function saveStudent(){
-let s={id:editId||Date.now(),name:name.value.trim(),email:email.value.trim(),phone:phone.value.trim(),course:course.value.trim(),age:age.value,gender:gender.value};
+let s={id:editId||Date.now(),name:$('sname').value.trim(),email:$('semail').value.trim(),phone:$('sphone').value.trim(),course:$('scourse').value.trim(),age:$('sage').value,gender:$('sgender').value};
 if(!s.name||!s.email||!s.course){alert('Please fill Name, Email and Course');return}
-if(editId){students=students.map(x=>x.id===editId?s:x);editId=null;formTitle.textContent='Add Student'}
+if(editId){students=students.map(x=>x.id===editId?s:x);editId=null;$('formTitle').textContent='Add Student'}
 else students.push(s);
 saveData();render();
-document.querySelectorAll('input').forEach(i=>{if(i.id!=='search')i.value=''});gender.value='';
+['sname','semail','sphone','scourse','sage','sgender'].forEach(id=>$(id).value='');
+alert('Student Added Successfully');
 }
 function editStudent(id){
 let s=students.find(x=>x.id===id);editId=id;
-name.value=s.name;email.value=s.email;phone.value=s.phone;course.value=s.course;age.value=s.age;gender.value=s.gender;
-formTitle.textContent='Edit Student';window.scrollTo({top:0,behavior:'smooth'});
+$('sname').value=s.name;$('semail').value=s.email;$('sphone').value=s.phone;$('scourse').value=s.course;$('sage').value=s.age;$('sgender').value=s.gender;
+$('formTitle').textContent='Edit Student';window.scrollTo({top:0,behavior:'smooth'});
 }
 function deleteStudent(id){
 if(confirm('Delete this student?')){students=students.filter(x=>x.id!==id);saveData();render()}
 }
 function render(){
-let q=search.value.toLowerCase();
+let q=$('search').value.toLowerCase();
 let filtered=students.filter(s=>(s.name+s.email+s.course).toLowerCase().includes(q));
-total.textContent=students.length;
-male.textContent=students.filter(s=>s.gender==='Male').length;
-female.textContent=students.filter(s=>s.gender==='Female').length;
-list.innerHTML=filtered.length?filtered.map(s=>`
+$('total').textContent=students.length;
+$('maleCount').textContent=students.filter(s=>s.gender==='Male').length;
+$('femaleCount').textContent=students.filter(s=>s.gender==='Female').length;
+$('list').innerHTML=filtered.length?filtered.map(s=>`
 <div class="student"><h3>${s.name}</h3>
 <p><b>Email:</b> ${s.email}<br><b>Phone:</b> ${s.phone}<br><b>Course:</b> ${s.course}<br><b>Age:</b> ${s.age} | <b>Gender:</b> ${s.gender}</p>
 <div class="actions"><button class="edit" onclick="editStudent(${s.id})">Edit</button>
